@@ -46,10 +46,17 @@ def _chat(messages, model=None, max_tokens=None):
         )
         if response.status_code >= 400:
             try:
-                err = response.json().get("error", response.text)
-                detail = err.get("message", err) if isinstance(err, dict) else err
+                body = response.json()
             except ValueError:
                 detail = response.text
+            else:
+                if isinstance(body, list):
+                    body = body[0] if body else response.text
+                if isinstance(body, dict):
+                    body = body.get("error", body)
+                detail = body.get("message", body) if isinstance(body, dict) else body
+                if isinstance(detail, (dict, list)):
+                    detail = json.dumps(detail, ensure_ascii=False)
             raise AIRequestError(f"AI service returned an error ({response.status_code}): {detail}")
         data = response.json()
         choice = (data.get("choices") or [{}])[0]
@@ -148,7 +155,7 @@ def _semantic_issues(original, rewritten, model=None, author_notes=""):
                        f"<rewrite>\n{rewritten}\n</rewrite>",
         },
     ]
-    response = _chat(messages, model, max_tokens=300)
+    response = _chat(messages, model, max_tokens=1024)
     start = response.find("{")
     if start < 0:
         raise AIRequestError("The meaning check returned an unreadable response. Please try again.")
@@ -224,7 +231,7 @@ def _rewrite_chunk(chunk, tone, strength, previous, model=None, voice_sample="",
     need = _facts(body)
     best = None
     for attempt in range(2):
-        out = _clean(_chat(messages, model, max_tokens=int(len(body.split()) * 3) + 120))
+        out = _clean(_chat(messages, model, max_tokens=max(1024, int(len(body.split()) * 3) + 120)))
         lost = _missing(need, out)
         missing = len(lost)
         too_short = len(body.split()) > 25 and len(out.split()) < 0.45 * len(body.split())

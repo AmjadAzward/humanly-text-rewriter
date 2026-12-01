@@ -138,6 +138,24 @@ class NumberWordTests(unittest.TestCase):
             with self.assertRaisesRegex(ai.AIConfigurationError, "Set AI_API_KEY"):
                 ai._chat([{"role": "user", "content": "Rewrite this."}])
 
+    def test_chat_surfaces_list_shaped_provider_errors(self):
+        response = mock.Mock(status_code=503, text="")
+        response.json.return_value = [{
+            "error": {
+                "code": 503,
+                "message": "This model is currently experiencing high demand.",
+                "status": "UNAVAILABLE",
+            }
+        }]
+        with (mock.patch.dict(os.environ, {
+                  "AI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/",
+                  "AI_API_KEY": "test-key",
+                  "AI_MODEL": "gemini-4-hydrogen",
+              }, clear=True),
+              mock.patch("app.ai.requests.post", return_value=response)):
+            with self.assertRaisesRegex(ai.AIRequestError, "503.*high demand"):
+                ai._chat([{"role": "user", "content": "Rewrite this."}])
+
 
 class RewriteTests(unittest.TestCase):
     def setUp(self):
