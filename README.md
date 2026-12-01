@@ -40,6 +40,7 @@ Runs fully on your own machine with a free local AI.
 - **Rewrite levels:** Quality (light), Balanced (medium), Max (strong), plus Proofread only
 - **Writing levels:** Default, Simpler, General audience, Advanced
 - **Match my voice:** paste a sample of your own writing and rewrites follow your sentence style and word choice
+- **Bring in your perspective:** add your own examples, evidence, citations, or analysis with prompts to help you contribute details only you can supply
 - **Review phrasing:** instant, model-free check that flags stiff phrases, very long sentences, repeated openers and monotone rhythm so you can fix them by hand
 - **Previous section field** so new text flows from what came before
 - **Model switch** between a fast model and a higher quality one
@@ -51,6 +52,7 @@ Runs fully on your own machine with a free local AI.
 - A separate model review checks claims, negation, dates, conditions, and unsupported additions; detected issues get one repair attempt
 - Light, Medium, and Strong rewrites are retried and flagged when they stay too close to the source
 - A warning banner appears if a rewrite cannot be fully verified. Model checks can still miss errors, so review important text.
+- Optional author notes are sent with the text to the configured AI provider; they aren't saved in rewrite history. Never use notes to include unsupported claims or information you don't want to share with that provider.
 
 ### Review
 - Word-level diff with highlighted changes and a "X of Y words changed" count

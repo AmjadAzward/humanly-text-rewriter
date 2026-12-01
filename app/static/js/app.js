@@ -30,6 +30,15 @@ $("strength").addEventListener("change", () => {
   $("strengthNote").textContent = strengthDescriptions[$("strength").value];
   syncRewriteLevel();
 });
+document.querySelectorAll(".insight-prompt").forEach((button) => {
+  button.addEventListener("click", () => {
+    const field = $("authorNotes");
+    const start = field.selectionStart;
+    const prefix = start > 0 && field.value[start - 1] !== "\n" ? "\n" : "";
+    field.setRangeText(`${prefix}${button.dataset.authorPrompt}`, start, field.selectionEnd, "end");
+    field.focus();
+  });
+});
 $("sourceText").addEventListener("input", () => {
   const v = $("sourceText").value;
   const words = (v.match(/\S+/g) || []).length;
@@ -163,6 +172,7 @@ async function rewrite() {
         model:$("model") ? $("model").value : "",
         writing_level:$("writingLevel").value,
         voice_sample:$("voiceSample").value,
+        author_notes:$("authorNotes").value,
         previous_text:$("previousText").value
       })
     });

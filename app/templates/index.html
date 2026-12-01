@@ -87,6 +87,21 @@
       <textarea id="voiceSample" placeholder="Paste a few paragraphs you wrote yourself. Rewrites will follow your sentence style, word choice and tone, without copying your content." maxlength="6000"></textarea>
     </details>
 
+    <details class="card insight-card">
+      <summary><strong>Bring in your perspective</strong><span class="optional">Optional</span><span class="subtle">Your examples, evidence, analysis</span></summary>
+      <div class="insight-body">
+        <p class="insight-copy">Add details only you can provide. The rewrite can use relevant notes, but won't invent experiences, evidence, or citations.</p>
+        <div class="insight-prompts" role="group" aria-label="Prompts to add your perspective">
+          <button class="insight-prompt" type="button" data-author-prompt="My firsthand example: ">Firsthand example</button>
+          <button class="insight-prompt" type="button" data-author-prompt="Evidence or citation: ">Evidence or citation</button>
+          <button class="insight-prompt" type="button" data-author-prompt="My analysis: ">My analysis</button>
+        </div>
+        <label class="insight-label" for="authorNotes">Notes for this rewrite</label>
+        <textarea id="authorNotes" placeholder="Add your own example, supporting evidence, or interpretation…" maxlength="6000"></textarea>
+        <p class="insight-privacy">Notes are sent with your text to the configured AI provider and aren't saved in rewrite history.</p>
+      </div>
+    </details>
+
     <div class="editor-grid">
       <section class="card">
         <div class="card-head"><strong>Your text</strong><span class="subtle" id="charCount">0 words · 0 characters</span></div>

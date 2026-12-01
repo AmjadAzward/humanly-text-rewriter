@@ -309,6 +309,23 @@ body{
 .voice-card,.context-card{border-color:rgba(91,178,177,.25)}
 .voice-card{margin-bottom:16px}
 .voice-card[open],.context-card[open]{border-color:rgba(114,222,216,.55)}
+.insight-card{margin-bottom:16px;border-color:rgba(91,178,177,.25)}
+.insight-card[open]{border-color:rgba(114,222,216,.55)}
+.insight-card summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.insight-card summary::-webkit-details-marker{display:none}
+.insight-card summary strong{color:var(--ink);font-weight:600;font-size:14px}
+.insight-card summary .subtle{margin-left:auto}
+.insight-card summary::after{content:"+";display:grid;place-items:center;width:25px;height:25px;margin-left:4px;border:1px solid #40565b;border-radius:50%;color:var(--accent-dark);font-size:17px;line-height:1}
+.insight-card[open] summary{border-bottom:1px solid rgba(127,174,179,.12)}
+.insight-card[open] summary::after{content:"−";border-color:rgba(114,222,216,.45)}
+.insight-body{padding:16px 18px 18px}
+.insight-copy{margin:0 0 12px;color:var(--muted);font-size:13px}
+.insight-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.insight-prompt{border:1px solid rgba(114,222,216,.2);border-radius:999px;background:rgba(18,53,56,.35);color:var(--accent-dark);padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+.insight-prompt:hover{border-color:rgba(114,222,216,.5);background:rgba(18,53,56,.7)}
+.insight-label{display:block;margin-bottom:7px;color:var(--text);font-size:12px;font-weight:600}
+.insight-card textarea{display:block;width:100%;min-height:120px;padding:13px 14px;border:1px solid #34454b;border-radius:12px;background:#0f171b;resize:vertical}
+.insight-privacy{margin:8px 0 0;color:var(--muted);font-size:11px}
 .optional{background:rgba(135,151,156,.12);color:#aab8bb}
 .link-btn{color:var(--accent-dark);transition:background .16s ease,color .16s ease}
 .link-btn:hover{background:rgba(54,181,178,.13)}
@@ -342,6 +359,8 @@ body{
   .controls{grid-template-columns:1fr;padding:16px;gap:14px;border-radius:17px}
   .strength-note{padding-top:10px}
   .card{border-radius:16px}
+  .insight-card summary .subtle{margin-left:0}
+  .insight-card summary::after{margin-left:auto}
   .card-foot{flex-wrap:wrap}
   .result .card-head{gap:12px}
   .result-actions{gap:7px}

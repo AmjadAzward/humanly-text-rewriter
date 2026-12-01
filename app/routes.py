@@ -69,24 +69,33 @@ def _pick_model(data):
     return model if model in available_models() else None
 
 
+def _read_author_notes(data):
+    notes = data.get("author_notes", "")
+    if not isinstance(notes, str) or len(notes) > 6000:
+        return None
+    return notes.strip()
+
+
 @main.post("/api/rewrite/stream")
 def api_rewrite_stream():
     data = request.get_json(silent=True) or {}
     original = (data.get("text") or "").strip()
+    author_notes = _read_author_notes(data)
     tone = data.get("tone", "Natural")
     strength = data.get("strength", "Medium")
     writing_level = data.get("writing_level", "Default")
     previous = (data.get("previous_text") or "").strip()
-    if (not original or len(original) > 30000 or tone not in TONES or strength not in STRENGTHS
+    if (author_notes is None or not original or len(original) > 30000 or tone not in TONES or strength not in STRENGTHS
             or writing_level not in WRITING_LEVELS):
-        return jsonify(error="Enter valid text (up to 30,000 characters), tone, rewrite level and writing level."), 400
+        return jsonify(error="Enter valid text (up to 30,000 characters), author notes (up to 6,000 characters), tone, rewrite level and writing level."), 400
     model = _pick_model(data)
     voice = (data.get("voice_sample") or "").strip()
 
     def generate():
         parts, warnings = [], []
         try:
-            for number, total, chunk, note in rewrite_iter(original, tone, strength, previous, model, voice, writing_level):
+            for number, total, chunk, note in rewrite_iter(original, tone, strength, previous, model, voice,
+                                                            writing_level, author_notes):
                 parts.append(chunk)
                 if note:
                     warnings.append(f"Section {number}: {note}.")
@@ -109,11 +118,14 @@ def api_rewrite_stream():
 def api_rewrite():
     data = request.get_json(silent=True) or {}
     original = (data.get("text") or "").strip()
+    author_notes = _read_author_notes(data)
     tone = data.get("tone", "Natural")
     strength = data.get("strength", "Medium")
     writing_level = data.get("writing_level", "Default")
     previous = (data.get("previous_text") or "").strip()
 
+    if author_notes is None:
+        return jsonify(error="Keep your author notes under 6,000 characters."), 400
     if not original:
         return jsonify(error="Enter some text to rewrite."), 400
     if len(original) > 30000:
@@ -122,7 +134,7 @@ def api_rewrite():
         return jsonify(error="Choose a valid tone, rewrite level and writing level."), 400
     try:
         rewritten, warnings = rewrite_text(original, tone, strength, previous, _pick_model(data),
-                                          (data.get("voice_sample") or "").strip(), writing_level)
+                                          (data.get("voice_sample") or "").strip(), writing_level, author_notes)
         with get_db() as conn:
             cursor = conn.execute(
                 """INSERT INTO rewrites
