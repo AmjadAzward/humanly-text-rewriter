@@ -2,6 +2,7 @@ import json
 import math
 import os
 import re
+import time
 from difflib import SequenceMatcher
 import requests
 from .prompt import SYSTEM_PROMPT, build_user_prompt
@@ -38,12 +39,17 @@ def _chat(messages, model=None, max_tokens=None):
     if max_tokens:
         payload["max_tokens"] = int(max_tokens)
     try:
-        response = requests.post(
-            f"{base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json=payload,
-            timeout=300,
-        )
+        attempts = 3 if "generativelanguage.googleapis.com" in base_url else 1
+        for attempt in range(attempts):
+            response = requests.post(
+                f"{base_url}/chat/completions",
+                headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+                json=payload,
+                timeout=300,
+            )
+            if response.status_code != 503 or attempt == attempts - 1:
+                break
+            time.sleep(0.5 * (2 ** attempt))
         if response.status_code >= 400:
             try:
                 body = response.json()

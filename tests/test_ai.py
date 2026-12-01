@@ -152,9 +152,29 @@ class NumberWordTests(unittest.TestCase):
                   "AI_API_KEY": "test-key",
                   "AI_MODEL": "gemini-4-hydrogen",
               }, clear=True),
-              mock.patch("app.ai.requests.post", return_value=response)):
+              mock.patch("app.ai.requests.post", return_value=response) as post,
+              mock.patch("app.ai.time.sleep")):
             with self.assertRaisesRegex(ai.AIRequestError, "503.*high demand"):
                 ai._chat([{"role": "user", "content": "Rewrite this."}])
+        self.assertEqual(post.call_count, 3)
+
+    def test_chat_retries_temporary_gemini_unavailable_response(self):
+        unavailable = mock.Mock(status_code=503)
+        success = mock.Mock(status_code=200)
+        success.json.return_value = {
+            "choices": [{"finish_reason": "stop", "message": {"content": "The rewrite."}}]
+        }
+        with (mock.patch.dict(os.environ, {
+                  "AI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/",
+                  "AI_API_KEY": "test-key",
+                  "AI_MODEL": "gemini-4-hydrogen",
+              }, clear=True),
+              mock.patch("app.ai.requests.post", side_effect=[unavailable, success]) as post,
+              mock.patch("app.ai.time.sleep") as sleep):
+            result = ai._chat([{"role": "user", "content": "Rewrite this."}])
+        self.assertEqual(result, "The rewrite.")
+        self.assertEqual(post.call_count, 2)
+        sleep.assert_called_once_with(0.5)
 
 
 class RewriteTests(unittest.TestCase):
