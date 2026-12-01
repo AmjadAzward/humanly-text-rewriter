@@ -109,6 +109,8 @@ select:focus-visible,textarea:focus-visible{border-color:var(--accent);box-shado
   .strength-note{display:none}
   .local-badge{display:none}
   .tabs{margin-left:auto}
+  .result .card-head{flex-wrap:wrap}
+  .result-actions{flex:1 1 100%;flex-wrap:wrap;justify-content:flex-start}
 }
 @media(max-width:560px){
   .nav-inner{padding:10px 16px;gap:10px}
