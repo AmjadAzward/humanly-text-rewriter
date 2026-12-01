@@ -129,6 +129,15 @@ class NumberWordTests(unittest.TestCase):
             with self.assertRaisesRegex(ai.AIConfigurationError, "Set AI_BASE_URL"):
                 ai._chat([{"role": "user", "content": "Rewrite this."}])
 
+    def test_gemini_requires_an_api_key(self):
+        with mock.patch.dict(os.environ, {
+            "AI_BASE_URL": "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "AI_API_KEY": "",
+            "AI_MODEL": "gemini-4-hydrogen",
+        }, clear=True):
+            with self.assertRaisesRegex(ai.AIConfigurationError, "Set AI_API_KEY"):
+                ai._chat([{"role": "user", "content": "Rewrite this."}])
+
 
 class RewriteTests(unittest.TestCase):
     def setUp(self):

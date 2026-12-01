@@ -29,6 +29,8 @@ def _chat(messages, model=None, max_tokens=None):
         raise AIConfigurationError("Set AI_BASE_URL, AI_API_KEY and AI_MODEL in the Vercel project settings.")
     base_url = os.getenv("AI_BASE_URL", "http://127.0.0.1:11434/v1").strip().rstrip("/")
     api_key = os.getenv("AI_API_KEY", "ollama").strip()
+    if "generativelanguage.googleapis.com" in base_url and not api_key:
+        raise AIConfigurationError("Set AI_API_KEY in your local .env file or Vercel project settings.")
     model = (model or os.getenv("AI_MODEL", "qwen2.5:7b")).strip()
     if not model:
         raise AIConfigurationError("Set AI_MODEL in the .env file, then restart the application.")
