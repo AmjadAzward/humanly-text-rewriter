@@ -110,6 +110,12 @@ Edit `.env`, then restart the server.
 
 Groq, OpenRouter and OpenAI also work. Change the three `AI_` values and restart.
 
+## Deploying to Vercel
+
+Import this repository into Vercel and deploy it. The web app can start without an AI provider, but rewriting requires `AI_BASE_URL`, `AI_API_KEY`, and `AI_MODEL` to be set in the Vercel project's environment variables. Use a remotely reachable OpenAI-compatible provider; the local Ollama default cannot be reached from Vercel. Never commit provider keys.
+
+Rewrite history uses temporary `/tmp` storage on Vercel and may disappear between deployments or serverless instances. Use a persistent database before relying on hosted history.
+
 ---
 
 ## Choosing a model

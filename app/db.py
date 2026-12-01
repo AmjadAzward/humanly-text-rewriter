@@ -2,7 +2,7 @@ import os
 import sqlite3
 from pathlib import Path
 
-DB_PATH = Path(os.getenv("DATABASE_PATH", "rewriter.db"))
+DB_PATH = Path(os.getenv("DATABASE_PATH", "/tmp/rewriter.db" if os.getenv("VERCEL") else "rewriter.db"))
 
 def get_db():
     conn = sqlite3.connect(DB_PATH)

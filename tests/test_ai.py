@@ -106,6 +106,11 @@ class NumberWordTests(unittest.TestCase):
         self.assertIn("Technology", needed)
         self.assertEqual(ai._missing(needed, "Information technology improves communication."), set())
 
+    def test_vercel_requires_a_remote_ai_configuration(self):
+        with mock.patch.dict(os.environ, {"VERCEL": "1"}, clear=True):
+            with self.assertRaisesRegex(ai.AIConfigurationError, "Set AI_BASE_URL"):
+                ai._chat([{"role": "user", "content": "Rewrite this."}])
+
 
 class RewriteTests(unittest.TestCase):
     def setUp(self):
