@@ -252,6 +252,72 @@ $("meaningBtn").addEventListener("click", async () => {
   panel.append(note);
 });
 
+$("qualityBtn").addEventListener("click", async () => {
+  const panel = $("qualityPanel");
+  panel.hidden = false;
+  panel.textContent = "Checking...";
+  const response = await fetch("/api/quality", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({text: $("resultText").textContent})
+  });
+  const data = await response.json();
+  const metrics = data.metrics || {};
+  panel.textContent = "";
+  const title = document.createElement("strong");
+  title.textContent = `Quality scorecard · ${metrics.readability_grade || 0} grade readability · ${metrics.burstiness || 0}% rhythm variance`;
+  const detail = document.createElement("div");
+  detail.className = "why";
+  detail.textContent = `${metrics.word_count || 0} words · ${metrics.sentence_count || 0} sentences · ${metrics.cliche_count || 0} cliché/boilerplate matches · ${(data.findings || []).length} phrasing findings`;
+  panel.append(title, detail);
+});
+
+$("alternativesBtn").addEventListener("click", async () => {
+  const panel = $("alternativesPanel");
+  panel.hidden = false;
+  panel.textContent = "Generating alternatives...";
+  const text = $("resultText").textContent.trim();
+  const sentence = text.split(/(?<=[.!?])\s+/)[0] || text;
+  if (!sentence) return;
+  const response = await fetch("/api/alternatives", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      sentence,
+      tone: $("tone").value,
+      strength: $("strength").value,
+      model: $("model") ? $("model").value : ""
+    })
+  });
+  const data = await response.json();
+  panel.textContent = "";
+  if (!response.ok) {
+    panel.textContent = data.error || "Could not generate alternatives.";
+    return;
+  }
+  const title = document.createElement("strong");
+  title.textContent = "Alternatives for the first sentence";
+  panel.append(title);
+  (data.alternatives || []).forEach((item) => {
+    const row = document.createElement("div");
+    row.className = "meaning-item";
+    const label = document.createElement("mark");
+    label.textContent = item.label;
+    const textNode = document.createElement("span");
+    textNode.className = "why";
+    textNode.textContent = item.text;
+    row.append(label, textNode);
+    row.style.cursor = "pointer";
+    row.title = "Click to replace the first sentence";
+    row.addEventListener("click", () => {
+      const full = $("resultText").textContent;
+      const replaced = full.replace(sentence, item.text);
+      $("resultText").textContent = replaced;
+      panel.hidden = true;
+      renderDiff(lastOriginal, replaced);
+    });
+    panel.append(row);
+  });
+});
+
 function renderDiff(original, rewritten) {
   lastOriginal = original;
   $("meaningPanel").hidden = true;

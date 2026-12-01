@@ -38,7 +38,8 @@ WRITING_LEVEL_GUIDE = {
 }
 
 
-def build_user_prompt(text, tone, strength, previous_text, voice_sample="", writing_level="Default"):
+def build_user_prompt(text, tone, strength, previous_text, voice_sample="", writing_level="Default",
+                      dialect="US English", stance=""):
     voice = (voice_sample or "").strip()[:3000]
     voice_block = (
         "\nMatch this author's voice. Study how they write: sentence length, word choice, punctuation habits and formality, "
@@ -51,10 +52,12 @@ def build_user_prompt(text, tone, strength, previous_text, voice_sample="", writ
         f"\nFor flow only, this is how the previous section ended (do NOT rewrite or repeat it):\n<previous>\n{previous}\n</previous>\n"
         if previous else ""
     )
+    dialect_block = f"\nEnglish variant: {dialect}. Use that region's spelling and idioms naturally." if dialect else ""
+    stance_block = f"\nAuthorial stance: {stance}. Keep the source's claims and do not invent an opinion." if stance else ""
     return f"""Tone: {tone}. {TONE_GUIDE.get(tone, "")}
 Rewrite strength: {strength}. {STRENGTH_GUIDE.get(strength, "")}
 Writing level: {writing_level}. {WRITING_LEVEL_GUIDE.get(writing_level, WRITING_LEVEL_GUIDE["Default"])}
-{voice_block}{context}
+{voice_block}{context}{dialect_block}{stance_block}
 Edit this whole section as a connected passage, not as isolated sentences. Preserve the meaning and details of each sentence; do not shorten it into a summary or change wording just for the sake of change:
 <text>
 {text}

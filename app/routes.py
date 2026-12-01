@@ -2,9 +2,9 @@ import csv
 import io
 from flask import Blueprint, render_template, request, jsonify, Response
 import json
-from .ai import rewrite_text, rewrite_iter, available_models, AIConfigurationError, AIRequestError
+from .ai import rewrite_text, rewrite_iter, generate_alternatives, available_models, AIConfigurationError, AIRequestError
 from .db import get_db
-from .review import review_text
+from .review import review_text, quality_metrics
 from .meaning import check_meaning
 
 main = Blueprint("main", __name__)
@@ -31,6 +31,33 @@ def api_meaning():
     original = (data.get("original") or "")[:30000]
     rewritten = (data.get("rewritten") or "")[:60000]
     return jsonify(flagged=check_meaning(original, rewritten))
+
+
+@main.post("/api/quality")
+def api_quality():
+    data = request.get_json(silent=True) or {}
+    text = (data.get("text") or "")[:30000]
+    return jsonify(metrics=quality_metrics(text), findings=review_text(text))
+
+
+@main.post("/api/alternatives")
+def api_alternatives():
+    data = request.get_json(silent=True) or {}
+    sentence = (data.get("sentence") or "").strip()
+    if not sentence or len(sentence) > 3000:
+        return jsonify(error="Choose a sentence under 3,000 characters."), 400
+    try:
+        alternatives = generate_alternatives(
+            sentence,
+            data.get("tone", "Natural"),
+            data.get("strength", "Medium"),
+            _pick_model(data),
+        )
+        return jsonify(alternatives=alternatives)
+    except AIConfigurationError as exc:
+        return jsonify(error=str(exc), setup_required=True), 503
+    except AIRequestError as exc:
+        return jsonify(error=str(exc)), 502
 
 
 def _line(obj):

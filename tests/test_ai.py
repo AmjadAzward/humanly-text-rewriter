@@ -62,6 +62,23 @@ class ReviewAndVoiceTests(unittest.TestCase):
         from app.prompt import STRENGTH_GUIDE
         self.assertIn("Polish", STRENGTH_GUIDE)
 
+    def test_quality_metrics_report_readability_rhythm_and_cliches(self):
+        from app.review import quality_metrics
+        metrics = quality_metrics(
+            "It is important to note this. Moreover, we utilize tools. "
+            "This is a short line. This final sentence is deliberately much longer and has several extra words."
+        )
+        self.assertGreater(metrics["sentence_count"], 3)
+        self.assertGreater(metrics["cliche_count"], 0)
+        self.assertGreaterEqual(metrics["readability_grade"], 1)
+
+    def test_alternatives_generate_three_distinct_labels(self):
+        replies = iter(["Use short words.", "It is clear and natural.", "The statement is clear and polished."])
+        with mock.patch.object(ai, "_chat", side_effect=lambda *a, **k: next(replies)):
+            alternatives = ai.generate_alternatives("This is the original sentence.", "Natural", "Medium")
+        self.assertEqual([item["label"] for item in alternatives], ["Shorter", "More natural", "More formal"])
+        self.assertEqual(len(alternatives), 3)
+
 
 class MeaningTests(unittest.TestCase):
     def test_flags_sentence_whose_claim_disappeared(self):

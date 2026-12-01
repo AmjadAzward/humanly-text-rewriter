@@ -260,6 +260,28 @@ def _rewrite_chunk(chunk, tone, strength, previous, model=None, voice_sample="",
     return lead + best[1] + trail, "; ".join(notes)
 
 
+def generate_alternatives(sentence, tone="Natural", strength="Medium", model=None):
+    """Return a few distinct rewrites of one sentence for the interactive editor."""
+    styles = (
+        ("Shorter", "Make it shorter and more direct."),
+        ("More natural", "Make it sound clear and naturally spoken."),
+        ("More formal", "Make it polished and formal."),
+    )
+    alternatives = []
+    for label, instruction in styles:
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content":
+                f"{instruction} Tone: {tone}. Rewrite strength: {strength}. "
+                "Preserve every fact and keep the original meaning exactly. "
+                "Return only the rewritten sentence:\n"
+                f"<text>\n{sentence}\n</text>"},
+        ]
+        rewritten = _clean(_chat(messages, model, max_tokens=max(80, len(sentence.split()) * 4)))
+        alternatives.append({"label": label, "text": rewritten})
+    return alternatives
+
+
 def keep_model_warm(model=None):
     """Ask a local Ollama server to keep the model in memory so the next rewrite skips the reload."""
     base_url = os.getenv("AI_BASE_URL", "http://127.0.0.1:11434/v1").strip().rstrip("/")

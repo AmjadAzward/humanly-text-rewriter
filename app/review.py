@@ -38,6 +38,35 @@ PHRASES = [
 _COMPILED = [(re.compile(p, re.I), why, fix) for p, why, fix in PHRASES]
 
 
+def quality_metrics(text):
+    """Return model-free readability and rhythm metrics."""
+    text = (text or "").strip()
+    words = re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", text)
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    sentence_lengths = [len(re.findall(r"\b[\w'-]+\b", sentence)) for sentence in sentences]
+    if not words:
+        return {"word_count": 0, "sentence_count": 0, "readability_grade": 0,
+                "burstiness": 0, "cliche_count": 0}
+    syllables = 0
+    for word in re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text):
+        groups = re.findall(r"[aeiouy]+", word.lower())
+        syllables += max(1, len(groups))
+    sentences_count = max(1, len(sentences))
+    flesch_kincaid = 0.39 * (len(words) / sentences_count) + 11.8 * (syllables / len(words)) - 15.59
+    mean = sum(sentence_lengths) / sentences_count if sentences_count else 0
+    variance = sum((length - mean) ** 2 for length in sentence_lengths) / sentences_count if sentences_count else 0
+    spread = variance ** 0.5
+    burstiness = round(min(100, (spread / mean * 100) if mean else 0))
+    cliche_count = sum(len(pattern.findall(text)) for pattern, _why, _fix in _COMPILED)
+    return {
+        "word_count": len(words),
+        "sentence_count": sentences_count,
+        "readability_grade": round(max(1, flesch_kincaid), 1),
+        "burstiness": burstiness,
+        "cliche_count": cliche_count,
+    }
+
+
 def review_text(text):
     """Return a list of findings: {phrase, reason, suggestion, count}."""
     findings = []
