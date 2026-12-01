@@ -6,3 +6,4 @@ venv/
 rewriter.db
 .pytest_cache/
 .DS_Store
+.vercel
