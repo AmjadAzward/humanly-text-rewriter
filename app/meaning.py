@@ -18,7 +18,7 @@ def _stem(word):
 
 def _terms(text):
     terms = set()
-    for token in re.findall(r"[A-Za-z]+|\d[\d,.]*\d|\d", text):
+    for token in re.findall(r"[A-Za-z]+|\d[\d,.]*\d|\d", text or ""):
         if token[0].isdigit():
             terms.add(token.rstrip(".,"))
         elif len(token) > 3 and token.lower() not in STOP:
@@ -36,9 +36,13 @@ def _present(term, rewritten_terms):
 
 def check_meaning(original, rewritten, threshold=0.5):
     """Return original sentences with low key-term coverage: [{sentence, coverage, missing}]."""
-    rewritten_terms = _terms(rewritten)
+    original = (original or "").strip()
+    if not original:
+        return []
+    threshold = max(0.0, min(1.0, threshold))
+    rewritten_terms = _terms(rewritten or "")
     flagged = []
-    for sentence in re.split(r"(?<=[.!?])\s+", original.strip()):
+    for sentence in re.split(r"(?<=[.!?])\s+", original):
         sentence = sentence.strip()
         keys = _terms(sentence)
         if len(keys) < 3:
