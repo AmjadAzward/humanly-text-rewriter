@@ -38,15 +38,20 @@ PHRASES = [
 _COMPILED = [(re.compile(p, re.I), why, fix) for p, why, fix in PHRASES]
 
 
+def _split_sentences(text):
+    """Split text into non-empty trimmed sentences."""
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", (text or "").strip()) if s.strip()]
+
+
 def quality_metrics(text):
     """Return model-free readability and rhythm metrics."""
     text = (text or "").strip()
     words = re.findall(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*", text)
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    sentences = _split_sentences(text)
     sentence_lengths = [len(re.findall(r"\b[\w'-]+\b", sentence)) for sentence in sentences]
     if not words:
-        return {"word_count": 0, "sentence_count": 0, "readability_grade": 0,
-                "burstiness": 0, "cliche_count": 0}
+        return {"word_count": 0, "sentence_count": 0, "avg_sentence_length": 0,
+                "readability_grade": 0, "burstiness": 0, "cliche_count": 0}
     syllables = 0
     for word in re.findall(r"[A-Za-z]+(?:['’-][A-Za-z]+)*", text):
         groups = re.findall(r"[aeiouy]+", word.lower())
@@ -61,6 +66,7 @@ def quality_metrics(text):
     return {
         "word_count": len(words),
         "sentence_count": sentences_count,
+        "avg_sentence_length": round(len(words) / sentences_count, 1),
         "readability_grade": round(max(1, flesch_kincaid), 1),
         "burstiness": burstiness,
         "cliche_count": cliche_count,
@@ -69,6 +75,10 @@ def quality_metrics(text):
 
 def review_text(text):
     """Return a list of findings: {phrase, reason, suggestion, count}."""
+    text = (text or "").strip()
+    if not text:
+        return []
+
     findings = []
     seen = {}
     for pattern, why, fix in _COMPILED:
@@ -81,7 +91,7 @@ def review_text(text):
             seen[key] = item
             findings.append(item)
 
-    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    sentences = _split_sentences(text)
     long_ones = [s for s in sentences if len(s.split()) > 40]
     for sentence in long_ones[:3]:
         findings.append({"phrase": sentence[:70].rstrip() + "...", "reason": f"Very long sentence ({len(sentence.split())} words).",
