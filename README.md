@@ -159,7 +159,8 @@ app/
   db.py                  SQLite access
   templates/index.html   User interface
   static/                CSS, JavaScript, favicon
-tests/test_ai.py         Unit tests
+tests/test_ai.py         AI and rewrite unit tests
+tests/test_routes.py     Route and endpoint unit tests
 ```
 
 ## API
@@ -167,9 +168,12 @@ tests/test_ai.py         Unit tests
 | Method | Route | Purpose |
 |---|---|---|
 | GET | `/` | The app |
+| GET | `/api/health` | Health status and configured models |
 | POST | `/api/rewrite/stream` | Rewrite with live progress, saved to history |
 | POST | `/api/rewrite` | Rewrite in a single response |
 | POST | `/api/review` | Flag stiff or generic phrasing (no model needed) |
+| POST | `/api/quality` | Readability metrics, rhythm stats, and phrasing review |
+| POST | `/api/alternatives` | Generate shorter, natural, and formal sentence options |
 | POST | `/api/meaning` | Flag original sentences that may be missing from a rewrite |
 | GET | `/api/history` | Last 50 rewrites |
 | GET, DELETE | `/api/history/<id>` | Fetch or delete one rewrite |
