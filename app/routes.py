@@ -1,5 +1,3 @@
-import csv
-import io
 from flask import Blueprint, render_template, request, jsonify, Response
 import json
 from .ai import rewrite_text, rewrite_iter, generate_alternatives, available_models, AIConfigurationError, AIRequestError
@@ -17,6 +15,11 @@ WRITING_LEVELS = ["Default", "Simpler", "General", "Advanced"]
 def index():
     return render_template("index.html", tones=TONES, strengths=STRENGTHS, writing_levels=WRITING_LEVELS,
                            models=available_models())
+
+@main.get("/api/health")
+def api_health():
+    return jsonify(status="ok", models=available_models())
+
 
 @main.post("/api/review")
 def api_review():
